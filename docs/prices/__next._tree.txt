@@ -1,0 +1,6 @@
+:HL["/Zolla-public/_next/static/chunks/0rq7176knf-cg.css","style"]
+:HL["/Zolla-public/_next/static/media/07c7676b89ed2778-s.p.2bn3s6zvc0dyp.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Zolla-public/_next/static/media/76b70a1dbe058eb5-s.p.1y4-pdgsjb-pw.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"prices","h":96,"c":"$Q2"}]]
+0:{"b":"fok0koBW9aPTlIsUWQSnt","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
