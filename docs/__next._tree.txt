@@ -1,5 +1,5 @@
-:HL["/Zolla-public/_next/static/chunks/0wzg7j5_d7td2.css","style"]
+:HL["/Zolla-public/_next/static/chunks/1njf91tx1jix3.css","style"]
 :HL["/Zolla-public/_next/static/media/07c7676b89ed2778-s.p.2bn3s6zvc0dyp.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/Zolla-public/_next/static/media/76b70a1dbe058eb5-s.p.1y4-pdgsjb-pw.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"SEvIL4bqnWUHT9MoqJxBV","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"G6Lqbdkm6AWLKObPUgpSp","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
