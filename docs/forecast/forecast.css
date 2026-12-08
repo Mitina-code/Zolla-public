@@ -12,7 +12,7 @@ h1 + p { margin: 8px 0 24px; }
 label { display: grid; gap: 4px; font-size: 13px; }
 label.check { display: flex; gap: 7px; align-items: center; min-height: 44px; }
 select, input:not([type=checkbox]), button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: inherit; font: inherit; }
-#stock { width: 140px; }
+#stock, #coverage { width: 140px; }
 button { cursor: pointer; }
 button:hover { background: var(--surface); }
 button.primary { background: #000; color: #fff; border-color: #000; }

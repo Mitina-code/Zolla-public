@@ -35,7 +35,7 @@ function distribute(rows, capacity, score, cap) {
   return result;
 }
 
-export function calculate({ flow, product, date, stock, weather }) {
+export function calculate({ flow, product, date, stock, weather, coverage = 7 }) {
   const initial = flow === "initial";
   const later = date === secondDate;
   const rows = stores.map((store, index) => {
@@ -45,7 +45,7 @@ export function calculate({ flow, product, date, stock, weather }) {
     const rate = signal / availability;
     const uplift = weather ? store.cold * (later ? 0.65 : 1) : 0;
     const arrivalRate = rate * (1 + uplift);
-    const demand = Math.round(arrivalRate * 7);
+    const demand = Math.round(arrivalRate * coverage);
     const onHand = initial ? 0 : Math.round(store.onHand * factor) + (later ? (index < 3 ? 5 : 2) : 0);
     const inbound = initial ? 0 : Math.round(store.inbound * products[product]);
     // Synthetic receipts arrive at the midpoint. Demand before that receipt cannot consume its stock.
@@ -91,10 +91,12 @@ if (typeof document !== "undefined") {
     const options = {
       flow: byId("flow").value, product: byId("product").value,
       date: byId("date").value, stock: byId("stock").valueAsNumber, weather: byId("weather").checked,
+      coverage: byId("coverage").valueAsNumber,
     };
     const rows = calculate(options);
     plan = { ...options, rows };
     invalidate("");
+    byId("demand-heading").textContent = "Спрос за " + options.coverage + " дн.";
     const uncovered = (key) => sum(rows.map(row => Math.max(0, row.demand - row.atArrival - row[key])));
     const allocated = sum(rows.map(row => row.recommendation));
     byId("method").textContent = options.flow === "initial"
@@ -131,7 +133,7 @@ if (typeof document !== "undefined") {
       <p>Доставка: <strong>${row.days} дн.</strong> · прибытие: <strong>${row.arrival}</strong>.</p>
       <p>Спрос без поправки на погоду: <strong>${row.rate.toFixed(1)} шт. в день</strong>.
       Поправка на похолодание: <strong>${Math.round(row.uplift * 100)}%</strong>.
-      Спрос на 7 дней с момента прибытия: <strong>${row.demand} шт.</strong></p>
+      Спрос за выбранный период после прибытия: <strong>${row.demand} шт.</strong></p>
       <p>${plan.flow === "initial" ? `Оценка по аналогу. Минимум стартовой выкладки: <strong>${row.openingMinimum} шт.</strong>`
         : `Товар был доступен <strong>${Math.round(row.availability * 100)}%</strong> периода.
         Сейчас ${row.onHand} шт. в магазине, ${row.inbound} шт. приедут через ${row.inboundDay} дн.
@@ -158,11 +160,11 @@ if (typeof document !== "undefined") {
   });
   download.addEventListener("click", () => {
     if (!committed) return;
-    const header = "Дата решения;Поток;Артикул;Магазин;Прибытие;Рекомендовано;Утверждено";
+    const header = "Дата решения;Поток;Артикул;Магазин;Прибытие;Дней покрытия;Прогноз спроса;Рекомендовано;Утверждено";
     const entries = plan.rows.map((row, index) => [plan.date,
-      plan.flow === "initial" ? "Первичное распределение" : "Регулярное пополнение",
+      plan.flow === "initial" ? "Первичное распределение" : "Пополнение из сезонного запаса",
       plan.product === "jacket" ? "W-104" : "W-218",
-      row.name, row.arrival, row.recommendation, committed[index]].join(";"));
+      row.name, row.arrival, plan.coverage, row.demand, row.recommendation, committed[index]].join(";"));
     const blob = new Blob(["\uFEFF", [header, ...entries].join("\r\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
