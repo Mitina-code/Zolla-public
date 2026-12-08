@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zolla · Прогноз и отгрузка</title>
+  <link rel="stylesheet" href="./forecast.css">
+  <script type="module" src="./forecast.mjs"></script>
+</head>
+<body>
+  <div class="top">Планирование отгрузок</div>
+  <header><img src="../logo.svg" alt="Zolla" width="91" height="32"><span>Синтетические данные</span></header>
+  <main>
+    <h1>Прогноз и отгрузка</h1>
+    <p>Один склад, зимняя верхняя одежда. Проверьте спрос к приходу поставки и распределите доступную партию по магазинам.</p>
+    <form id="controls">
+      <label>Поток<select id="flow"><option value="initial">Первичное распределение</option><option value="replenishment">Регулярное пополнение</option></select></label>
+      <label>Артикул<select id="product"><option value="jacket">Куртка W-104</option><option value="parka">Парка W-218</option></select></label>
+      <label>Дата решения<select id="date"><option value="2025-10-06">06.10.2025</option><option value="2025-10-13">13.10.2025</option></select></label>
+      <label>Доступно на складе, шт.<input id="stock" type="number" min="0" max="99999" step="1" value="65" required></label>
+      <label class="check"><input id="weather" type="checkbox" checked> Учесть прогноз похолодания</label>
+      <button class="primary" type="submit">Пересчитать</button>
+    </form>
+    <p id="method" class="muted"></p>
+    <dl id="summary" class="stats" aria-live="polite"></dl>
+    <section>
+      <h2>План по магазинам</h2>
+      <p class="muted">Откройте магазин для пояснения. В графе «Утвердить» можно изменить объём в пределах потребности и доступного остатка.</p>
+      <div class="table-wrap" tabindex="0" aria-label="План отгрузки по магазинам">
+        <table>
+          <thead><tr><th>Магазин</th><th>Прибытие</th><th>Спрос на 7 дней</th><th>Запас к приходу</th><th>Потребность</th><th>Базовое правило</th><th>Рекомендация</th><th>Утвердить, шт.</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button id="approve" class="primary" type="button">Утвердить план</button>
+        <button id="export" type="button" disabled>Скачать CSV</button>
+        <p id="status" role="status"></p>
+      </div>
+    </section>
+  </main>
+  <dialog id="card" aria-labelledby="card-title"><div class="card-head"><h2 id="card-title"></h2><form method="dialog"><button>Закрыть</button></form></div><div id="card-body"></div></dialog>
+</body>
+</html>
