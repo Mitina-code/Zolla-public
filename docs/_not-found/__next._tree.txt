@@ -1,4 +1,4 @@
-:HL["/Zolla-public/_next/static/chunks/1njf91tx1jix3.css","style"]
+:HL["/Zolla-public/_next/static/chunks/1im74qm68rg-z.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"LARperna0M6FJKNCUKqO1","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"N8m1MA-FG5XD-8CXoD3He","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
