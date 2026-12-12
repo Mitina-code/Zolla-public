@@ -44,3 +44,11 @@ dialog::backdrop { background: #0005; }
   .stats div:nth-child(3) { border-inline-start: 0; }
   .stats div:nth-child(n+3) { border-block-start: 1px solid var(--line); }
 }
+
+.example { margin-top: 16px; }
+#card { width: min(94vw, 690px); }
+.steps { padding-left: 23px; }
+.steps > li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.steps p { margin: 4px 0; }
+.steps table { min-width: 0; width: 100%; margin: 6px 0; }
+.steps table th, .steps table td { padding: 4px 6px; }

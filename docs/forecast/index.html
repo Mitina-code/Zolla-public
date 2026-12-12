@@ -14,7 +14,7 @@
     <h1>Прогноз и отгрузка</h1>
     <p>Один склад, зимняя верхняя одежда. Проверьте спрос к приходу поставки и распределите доступный сезонный запас по магазинам.</p>
     <form id="controls">
-      <label>Поток<select id="flow"><option value="initial">Первичное распределение</option><option value="replenishment">Пополнение из сезонного запаса</option></select></label>
+      <label>Поток<select id="flow"><option value="initial">Новый артикул · первичное распределение</option><option value="replenishment">Пополнение из сезонного запаса</option></select></label>
       <label>Артикул<select id="product"><option value="jacket">Куртка W-104</option><option value="parka">Парка W-218</option></select></label>
       <label>Дата решения<select id="date"><option value="2025-10-06">06.10.2025</option><option value="2025-10-13">13.10.2025</option></select></label>
       <label>Покрытие после прибытия, дн.<input id="coverage" type="number" min="1" max="28" step="1" value="7" required></label>
@@ -22,11 +22,12 @@
       <label class="check"><input id="weather" type="checkbox" checked> Учесть прогноз похолодания</label>
       <button class="primary" type="submit">Пересчитать</button>
     </form>
+    <button id="example" type="button" class="example">Разобрать расчёт · Новосибирск</button>
     <p id="method" class="muted"></p>
     <dl id="summary" class="stats" aria-live="polite"></dl>
     <section>
       <h2>План по магазинам</h2>
-      <p class="muted">Откройте магазин для пояснения. В графе «Утвердить» можно изменить объём в пределах потребности и доступного остатка.</p>
+      <p class="muted">Нажмите на магазин, чтобы увидеть исходные числа и формулы. В графе «Утвердить» можно изменить объём в пределах потребности и доступного остатка.</p>
       <div class="table-wrap" tabindex="0" aria-label="План отгрузки по магазинам">
         <table>
           <thead><tr><th>Магазин</th><th>Прибытие</th><th id="demand-heading" scope="col">Спрос за период</th><th>Запас к приходу</th><th>Потребность</th><th>Базовое правило</th><th>Рекомендация</th><th>Утвердить, шт.</th></tr></thead>
