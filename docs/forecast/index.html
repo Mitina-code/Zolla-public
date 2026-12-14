@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zolla · Прогноз и отгрузка</title>
-  <link rel="stylesheet" href="./forecast.css?v=13">
-  <script type="module" src="./forecast.mjs?v=13"></script>
+  <link rel="stylesheet" href="./forecast.css?v=14">
+  <script type="module" src="./forecast.mjs?v=14"></script>
 </head>
 <body>
   <div class="top">Планирование отгрузок</div>
@@ -17,6 +17,7 @@
       <label>Поток<select id="flow"><option value="initial">Новый артикул · первичное распределение</option><option value="replenishment">Пополнение из сезонного запаса</option></select></label>
       <label>Артикул<select id="product"><option value="jacket">Куртка W-104</option><option value="parka">Парка W-218</option></select></label>
       <label>Дата решения<select id="date"><option value="2025-10-06">06.10.2025</option><option value="2025-10-13">13.10.2025</option></select></label>
+      <label>Горизонт от даты решения, дн.<input id="horizon" type="number" min="1" max="60" step="1" value="21" required></label>
       <label>Покрытие после прибытия, дн.<input id="coverage" type="number" min="1" max="28" step="1" value="7" required></label>
       <label>Доступно на складе, шт.<input id="stock" type="number" min="0" max="99999" step="1" value="65" required></label>
       <label class="check"><input id="weather" type="checkbox" checked> Учесть прогноз похолодания</label>
@@ -28,10 +29,15 @@
     <dl id="summary" class="stats" aria-live="polite"></dl>
     <section>
       <h2>План по магазинам</h2>
-      <p class="muted">Нажмите на магазин, чтобы увидеть исходные числа и формулы. В графе «Утвердить» можно изменить объём в пределах потребности и доступного остатка.</p>
+      <p id="horizon-note" class="muted"></p>
+      <label class="schedule">Показать по дате отгрузки
+        <select id="dispatch-filter"><option value="">Все даты</option></select>
+      </label>
+      <p id="dispatch-note" class="muted" aria-live="polite"></p>
+      <p class="muted">Нажмите на магазин, чтобы увидеть исходные числа и формулы. В графе «Утвердить, шт.» можно изменить объём в пределах потребности и доступного остатка.</p>
       <div class="table-wrap" tabindex="0" aria-label="План отгрузки по магазинам">
         <table>
-          <thead><tr><th>Магазин</th><th>Прибытие</th><th id="demand-heading" scope="col">Спрос за период</th><th>Запас к приходу</th><th>Потребность</th><th>Базовое правило</th><th>Рекомендация</th><th>Утвердить, шт.</th></tr></thead>
+          <thead><tr><th>Магазин</th><th>Отгрузка</th><th>В продаже</th><th>Спрос в горизонте</th><th id="demand-heading" scope="col">Спрос за период</th><th>Запас к приходу</th><th>Потребность</th><th>Базовое правило</th><th>Рекомендация</th><th>Утвердить, шт.</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
