@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zolla · Прогноз и отгрузка</title>
-  <link rel="stylesheet" href="./forecast.css">
-  <script type="module" src="./forecast.mjs"></script>
+  <link rel="stylesheet" href="./forecast.css?v=13">
+  <script type="module" src="./forecast.mjs?v=13"></script>
 </head>
 <body>
   <div class="top">Планирование отгрузок</div>
@@ -20,6 +20,7 @@
       <label>Покрытие после прибытия, дн.<input id="coverage" type="number" min="1" max="28" step="1" value="7" required></label>
       <label>Доступно на складе, шт.<input id="stock" type="number" min="0" max="99999" step="1" value="65" required></label>
       <label class="check"><input id="weather" type="checkbox" checked> Учесть прогноз похолодания</label>
+      <label class="check"><input id="late" type="checkbox" disabled> Поздний приход · Новосибирск</label>
       <button class="primary" type="submit">Пересчитать</button>
     </form>
     <button id="example" type="button" class="example">Разобрать расчёт · Новосибирск</button>

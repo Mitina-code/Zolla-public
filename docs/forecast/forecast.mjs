@@ -35,7 +35,22 @@ function distribute(rows, capacity, score, cap) {
   return result;
 }
 
-export function calculate({ flow, product, date, stock, weather, coverage = 7 }) {
+function dailyDemand(rate, day) {
+  return Math.round(rate * (day + 1)) - Math.round(rate * day);
+}
+
+function simulateWindow(timeline, startingStock) {
+  let stock = startingStock;
+  let lost = 0;
+  for (const day of timeline) {
+    stock += day.receipt;
+    lost += Math.max(0, day.demand - stock);
+    stock = Math.max(0, stock - day.demand);
+  }
+  return lost;
+}
+
+export function calculate({ flow, product, date, stock, weather, coverage = 7, late = false }) {
   const initial = flow === "initial";
   const later = date === secondDate;
   const rows = stores.map((store, index) => {
@@ -60,19 +75,36 @@ export function calculate({ flow, product, date, stock, weather, coverage = 7 })
     const demand = Math.round(arrivalRate * coverage);
     const onHand = initial ? 0 : Math.round(store.onHand * factor) + (later ? (index < 3 ? 5 : 2) : 0);
     const inbound = initial ? 0 : Math.round(store.inbound * products[product]);
-    // Synthetic receipts arrive at the midpoint. Demand before that receipt cannot consume its stock.
-    const inboundDay = Math.ceil(store.days / 2);
-    const beforeInbound = Math.max(0, onHand - Math.ceil(rate * inboundDay));
-    const atArrival = initial ? 0 : Math.max(0, beforeInbound + inbound - Math.ceil(rate * (store.days - inboundDay)));
+    // Confirmed receipts are available at the start of their scheduled day.
+    const inboundDay = late && !initial && index === 0 ? store.days + 6 : Math.ceil(store.days / 2);
+    let atArrival = onHand;
+    for (let day = 0; day < store.days; day++) {
+      const receipt = day === inboundDay ? inbound : 0;
+      atArrival = Math.max(0, atArrival + receipt - dailyDemand(rate, day));
+    }
+    if (inboundDay === store.days) atArrival += inbound;
+    let balance = atArrival;
+    let demandNeed = 0;
+    const timeline = Array.from({ length: coverage }, (_, day) => {
+      const receipt = day > 0 && store.days + day === inboundDay ? inbound : 0;
+      const dayDemand = dailyDemand(arrivalRate, day);
+      balance += receipt - dayDemand;
+      demandNeed = Math.max(demandNeed, -balance);
+      return { day: day + 1, receipt, demand: dayDemand, balance };
+    });
     const openingMinimum = initial ? (store.area > 600 ? 8 : 5) : 0;
-    const need = Math.max(0, demand - atArrival, openingMinimum);
-    return { ...store, arrival: formatDate(date, store.days), demand, onHand, inbound, inboundDay, atArrival, analogs, history, signal, beforeInbound, rate, uplift, openingMinimum, need, baselineWeight: store.area * signal };
+    const openingNeed = Math.max(0, openingMinimum - atArrival);
+    const need = Math.max(demandNeed, openingNeed);
+    return { ...store, arrival: formatDate(date, store.days), demand, onHand, inbound, inboundDay, atArrival,
+      analogs, history, signal, rate, uplift, openingMinimum, openingNeed, demandNeed, timeline,
+      netNeed: Math.max(0, -balance), need, baselineWeight: store.area * signal };
+
   });
 
   // Synthetic comparison: prioritise by area and historical sales / analogue signal.
   // Both methods see the same DC cap; the baseline does not rank by weather or projected need.
   const baseline = distribute(rows, stock, (row, sent) => row.baselineWeight / (sent + 1), () => stock);
-  const minima = distribute(rows, stock, (row, sent) => (row.demand + 1) / (sent + 1), row => row.openingMinimum);
+  const minima = distribute(rows, stock, (row, sent) => (row.demand + 1) / (sent + 1), row => row.openingNeed);
   const additional = distribute(rows, stock - sum(minima), (row, sent) => row.demand / (row.atArrival + minima[rows.indexOf(row)] + sent + 1),
     row => row.need - minima[rows.indexOf(row)]);
   return rows.map((row, index) => ({ ...row, baseline: baseline[index], minimumAllocated: minima[index], additionalAllocated: additional[index], recommendation: minima[index] + additional[index] }));
@@ -108,12 +140,13 @@ if (typeof document !== "undefined") {
       flow: byId("flow").value, product: byId("product").value,
       date: byId("date").value, stock: byId("stock").valueAsNumber, weather: byId("weather").checked,
       coverage: byId("coverage").valueAsNumber,
+      late: !byId("late").disabled && byId("late").checked,
     };
     const rows = calculate(options);
     plan = { ...options, rows };
     invalidate("");
     byId("demand-heading").textContent = "Спрос за " + options.coverage + " дн.";
-    const uncovered = (key) => sum(rows.map(row => Math.max(0, row.demand - row.atArrival - row[key])));
+    const uncovered = (key) => sum(rows.map(row => simulateWindow(row.timeline, row.atArrival + row[key])));
     const allocated = sum(rows.map(row => row.recommendation));
     byId("method").textContent = options.flow === "initial"
       ? "Первичная партия: спрос оценён по двум аналогам, затем учтён минимум стартовой выкладки."
@@ -132,7 +165,10 @@ if (typeof document !== "undefined") {
     </tr>`).join("");
   }
 
-  controls.addEventListener("input", () => invalidate("Параметры изменились. Пересчитайте план.", true));
+  controls.addEventListener("input", () => {
+    byId("late").disabled = byId("flow").value === "initial";
+    invalidate("Параметры изменились. Пересчитайте план.", true);
+  });
   controls.addEventListener("submit", (event) => {
     event.preventDefault();
     render();
@@ -155,6 +191,12 @@ if (typeof document !== "undefined") {
         <p class="muted">Это прозрачная базовая модель. В пилоте её сравним с моделью, которая использует подтверждённые нижние границы при дефиците.</p>`;
     const totalNeed = sum(plan.rows.map(r => r.need));
     const gap = row.need - row.recommendation;
+    const allocated = sum(plan.rows.map(r => r.recommendation));
+    const lateExample = !initial && plan.late && index === 0;
+    const timeline = lateExample ? `<p>Подтверждённые ${row.inbound} шт. доступны с ${formatDate(plan.date, row.inboundDay)}. Отрицательный баланс показывает накопленную нехватку без новой отгрузки.</p>
+      <div class="table-wrap"><table aria-label="Баланс по дням"><thead><tr><th>День покрытия</th><th>Приход, шт.</th><th>Спрос, шт.</th><th>Баланс, шт.</th></tr></thead>
+      <tbody>${row.timeline.map(day => `<tr><td>${day.day}</td><td>${day.receipt}</td><td>${day.demand}</td><td>${day.balance}</td></tr>`).join("")}</tbody></table></div>
+      <p>По итогу окна не хватило бы ${row.netNeed} шт. Но максимальная нехватка по ходу окна — <strong>${row.demandNeed} шт.</strong> Именно её нужно покрыть новой отгрузкой. Поздний приход не предотвращает уже возникший дефицит.</p>` : "";
     byId("card-title").textContent = `${row.name} · расчёт отгрузки`;
     byId("card-body").innerHTML = `
       <ol class="steps">
@@ -163,15 +205,15 @@ if (typeof document !== "undefined") {
           <p>${fmt(row.rate)} шт./день × ${fmt(1 + row.uplift)} (погода) × ${plan.coverage} дн. = <strong>${row.demand} шт.</strong> после округления.</p>
           <p class="muted">Погодный коэффициент задан в демоданных. Прибытие ${row.arrival}, доставка ${row.days} дн.</p></li>
         <li><strong>Остаток к приходу и потребность</strong>
-          ${initial ? `<p>Перед запуском остаток 0 шт. Минимум выкладки — ${row.openingMinimum} шт.</p>`
-            : `<p>Сейчас ${row.onHand} шт. Спрос до прихода уже отправленной поставки — ${Math.ceil(row.rate * row.inboundDay)} шт., после этого прихода до новой поставки — ${Math.ceil(row.rate * (row.days - row.inboundDay))} шт.</p>
-               <p>Перед поступлением товара в пути остаётся ${row.beforeInbound} шт. После прихода ${row.inbound} шт. и дальнейших продаж к дате новой поставки остаётся <strong>${row.atArrival} шт.</strong></p>`}
-          <p>${initial ? `Большее из потребности по прогнозу (${row.demand} − 0) и минимума выкладки ${row.openingMinimum}`
-            : `Спрос ${row.demand} − остаток ${row.atArrival}, минимум 0`} = <strong>${row.need} шт.</strong></p></li>
+          ${initial ? `<p>Перед запуском остаток ${row.atArrival} шт. Минимум выкладки — ${row.openingMinimum} шт.</p>`
+            : `<p>Сейчас ${row.onHand} шт., ещё ${row.inbound} шт. в пути. К началу покрытия ожидается <strong>${row.atArrival} шт.</strong> с учётом только доступных к этому моменту приходов и спроса до начала покрытия.</p>`}
+          ${timeline}
+          <p>${initial ? `Большее из потребности по спросу ${row.demandNeed} и недостающего до минимума выкладки количества ${row.openingNeed}`
+            : `Максимальная нехватка по дням периода`} = <strong>${row.need} шт.</strong></p></li>
         <li><strong>Рекомендованная отгрузка</strong>
-          <p>Суммарная потребность магазинов — ${totalNeed} шт., на складе доступно ${plan.stock} шт.</p>
+          <p>Суммарная потребность магазинов — ${totalNeed} шт., на складе доступно ${plan.stock} шт. Распределено ${allocated} шт., не покрыто по всем магазинам ${totalNeed - allocated} шт.</p>
           <p>${initial ? `Сначала распределяем запас на стартовую выкладку: этому магазину выделено ${row.minimumAllocated} шт. Затем остаток партии распределяется между магазинами с меньшим покрытием относительно спроса: ещё ${row.additionalAllocated} шт.`
-            : "По доступному запасу приоритет получает более высокий прогноз спроса относительно остатка к приходу и уже выделенных единиц."}</p>
+            : "Распределяем по одной единице до исчерпания запаса или потребности. Приоритет выше там, где прогноз спроса больше относительно остатка к приходу и уже выделенных единиц. При равенстве берём первый магазин по порядку строк."}</p>
           <p>Рекомендация <strong>${row.recommendation} шт.</strong>, непокрытая потребность <strong>${gap} шт.</strong></p></li>
       </ol>`;
     card.showModal();
