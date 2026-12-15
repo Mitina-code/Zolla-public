@@ -1,4 +1,4 @@
 :HL["/Zolla-public/_next/static/chunks/1im74qm68rg-z.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"NT2pZOcX60a3pZ0OyoSh6","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"L77hq9Esx5rpJfBcMuvrb","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
