@@ -1,5 +1,5 @@
-:HL["/Zolla-public/_next/static/chunks/1im74qm68rg-z.css","style"]
-:HL["/Zolla-public/_next/static/media/449ca871b3feda0d-s.p.40cuxcnm0oaf2.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/Zolla-public/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Zolla-public/_next/static/chunks/03o5tasobt-gm.css","style"]
+:HL["/Zolla-public/_next/static/media/40eecd9d5335645d-s.p.2aqktrbyxqpmi.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Zolla-public/_next/static/media/9835c63878034067-s.p.2k-eu48x1_yho.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"7P8vZ6RYgFbsACbmqvuOS","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"lIOwzePTZtqB5ysQs3frP","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
